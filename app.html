@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rhythmid · Practice studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="logo" href="index.html">Rhythmid</a>
+    <nav id="tabs">
+      <button data-tab="home" class="primary">Practice</button>
+      <button data-tab="music">Music lab</button>
+    </nav>
+    <span class="user"><span id="who"></span> <button id="signout">Sign out</button></span>
+  </header>
+
+  <p id="message" role="status" hidden></p>
+
+  <main id="home">
+    <section class="card wide">
+      <h2>Lessons</h2>
+      <ul id="lessons"></ul>
+      <div class="buttons">
+        <button id="import">Import lessons</button>
+        <button id="export">Export my lessons</button>
+        <button id="report">Download progress report</button>
+        <input type="file" id="file" accept="application/json,.json" hidden>
+      </div>
+    </section>
+
+    <form class="card" id="teach">
+      <h2>Teach a new phrase</h2>
+      <label for="name">Name</label>
+      <input id="name" maxlength="40" required placeholder="e.g. Pataka to Alapadma">
+      <label for="track">Music</label>
+      <select id="track"><option value="">Ticks only</option></select>
+      <label for="bpm">Tempo (for ticks only)</label>
+      <select id="bpm">
+        <option value="40">Slow (40 beats a minute)</option>
+        <option value="60" selected>Medium (60)</option>
+        <option value="80">Quick (80)</option>
+      </select>
+      <label for="beats">Length</label>
+      <select id="beats">
+        <option value="4">4 beats</option>
+        <option value="8" selected>8 beats</option>
+        <option value="16">16 beats</option>
+      </select>
+      <p class="note">After a 4-beat count-in, show one movement on each tick. One or two hands.</p>
+      <button class="primary">Record</button>
+    </form>
+  </main>
+
+  <main id="music" class="triple" hidden>
+    <section class="card">
+      <h2>Beat finder</h2>
+      <p class="note">Add your practice song. Rhythmid finds its tempo and where the beats fall.</p>
+      <div class="buttons">
+        <button id="pickSong">Choose a song</button>
+        <button id="listen">Listen with mic (10 s)</button>
+        <button id="tap">Tap the tempo</button>
+        <input type="file" id="songFile" accept="audio/*" hidden>
+      </div>
+      <p id="found" class="big" aria-live="polite"></p>
+      <ul id="songs" class="list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Make a beat</h2>
+      <label for="scene">Describe a scene or mood</label>
+      <input id="scene" maxlength="80" placeholder="e.g. monsoon evening by the river">
+      <div class="buttons">
+        <button id="fromScene" class="primary">Create</button>
+        <button id="vary">Another like this</button>
+      </div>
+      <label for="lyrics">Or paste lyrics you wrote, one line per bar</label>
+      <textarea id="lyrics" rows="4" maxlength="600"></textarea>
+      <label for="over">Match to</label>
+      <select id="over"><option value="">My own tempo (90)</option></select>
+      <div class="buttons"><button id="fromLyrics" class="primary">Turn into a beat</button></div>
+      <p class="note">Lyrics set the rhythm and a simple tune by syllable. It does not sing. Use words you have the right to use.</p>
+    </section>
+
+    <section class="card">
+      <h2>Your beat</h2>
+      <p id="beatInfo" class="note">Create a beat to hear and edit it.</p>
+      <div id="bars" class="buttons"></div>
+      <div id="grid" class="grid"></div>
+      <div class="buttons">
+        <button id="play" disabled>Play</button>
+        <button id="stopBeat">Stop</button>
+        <button id="keep" class="primary" disabled>Save beat</button>
+      </div>
+      <ul id="beatList" class="list"></ul>
+    </section>
+  </main>
+
+  <main id="studio" hidden>
+    <section class="card wide">
+      <div class="top">
+        <h2 id="title"></h2>
+        <button id="leave">Back to lessons</button>
+      </div>
+      <div class="view">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay" width="640" height="480"></canvas>
+        <div id="big" aria-hidden="true"></div>
+      </div>
+      <div id="timeline" class="timeline"></div>
+      <p id="hint" aria-live="polite"></p>
+      <div id="fingers" class="fingers"></div>
+    </section>
+    <aside class="card">
+      <div class="score"><span id="score">–</span><small>match</small></div>
+      <p class="note">The white ghost hand is your teacher. Your fingers turn green as they match.</p>
+      <label class="check"><input type="checkbox" id="speak"> Speak hints aloud</label>
+      <label class="check"><input type="checkbox" id="control" checked> Hands control the music</label>
+      <div class="meter">Clarity <i><b id="clarity"></b></i></div>
+      <p class="note">In Perform, the music clears as your hands match.</p>
+      <p class="note">Your video stays on this device.</p>
+    </aside>
+  </main>
+
+  <main id="results" hidden>
+    <section class="card wide">
+      <h2 id="resultTitle"></h2>
+      <div class="score"><span id="total"></span><small>out of 100</small></div>
+      <p id="counts"></p>
+      <div id="resultTimeline" class="timeline"></div>
+      <h3>Coach notes</h3>
+      <ul id="tips"></ul>
+      <div class="buttons">
+        <button id="again" class="primary">Perform again</button>
+        <button id="loop"></button>
+        <button id="done">Back to lessons</button>
+      </div>
+    </section>
+    <aside class="card">
+      <h3>Finger accuracy</h3>
+      <div id="accuracy"></div>
+      <h3>Your scores</h3>
+      <div id="chart"></div>
+    </aside>
+  </main>
+
+  <main id="tree" hidden>
+    <section class="card wide">
+      <h2 id="treeTitle"></h2>
+      <p class="note">Who learned from whom, and how the movement changed on the way.</p>
+      <ul id="generations"></ul>
+      <div class="buttons"><button id="treeDone">Back to lessons</button></div>
+    </section>
+    <aside class="card">
+      <h3>Then and now</h3>
+      <canvas id="shapes" width="300" height="300"></canvas>
+      <p class="note" id="compareNote"></p>
+    </aside>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

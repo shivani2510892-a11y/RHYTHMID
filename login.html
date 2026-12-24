@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rhythmid · Sign in</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="signin card">
+    <a class="logo" href="index.html">Rhythmid</a>
+    <form id="form">
+      <h2 id="heading">Sign in</h2>
+      <div id="nameRow" hidden><label for="name">Your name</label><input id="name" maxlength="40" autocomplete="name"></div>
+      <label for="email">Email</label>
+      <input id="email" type="email" required autocomplete="email">
+      <label for="password">Password</label>
+      <input id="password" type="password" required minlength="8" autocomplete="current-password">
+      <p id="error" role="alert"></p>
+      <button class="primary" id="submit">Sign in</button>
+    </form>
+    <button id="switch">New here? Create an account</button>
+    <button id="guest">Continue as guest</button>
+    <p class="note">Demo sign-in: accounts stay in this browser only. Do not reuse a real password.</p>
+  </div>
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>
