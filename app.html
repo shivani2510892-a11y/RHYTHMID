@@ -134,6 +134,7 @@
       <div class="buttons">
         <button id="again" class="primary">Perform again</button>
         <button id="loop"></button>
+        <button id="hear" hidden></button>
         <button id="done">Back to lessons</button>
       </div>
     </section>
@@ -156,6 +157,34 @@
       <h3>Then and now</h3>
       <canvas id="shapes" width="300" height="300"></canvas>
       <p class="note" id="compareNote"></p>
+      <button id="lapse" class="primary">Play drift time-lapse</button>
+      <p id="lapseName" aria-live="polite"></p>
+    </aside>
+  </main>
+
+  <main id="quiz" hidden>
+    <section class="card wide">
+      <h2 id="quizTitle"></h2>
+      <div class="pair">
+        <figure><canvas id="truth" width="260" height="260"></canvas><figcaption>Teacher</figcaption></figure>
+        <figure><canvas id="copy" width="260" height="260"></canvas><figcaption>Copy with one mistake</figcaption></figure>
+      </div>
+      <p id="verdict" class="big" aria-live="polite"></p>
+      <div id="choices" class="buttons"></div>
+      <div class="buttons"><button id="next" class="primary" hidden>Next</button><button id="quizDone">Back to lessons</button></div>
+    </section>
+    <aside class="card"><p class="note">Seeing a mistake is the first step to not making it. No camera needed.</p></aside>
+  </main>
+
+  <main id="settings" hidden>
+    <section class="card wide">
+      <h2 id="settingsTitle"></h2>
+      <ul id="rules" class="list"></ul>
+      <div class="buttons"><button id="settingsDone">Back to lessons</button></div>
+    </section>
+    <aside class="card">
+      <p class="note"><strong>Sacred</strong> fingers are scored. <strong>Free</strong> fingers leave room for personal style and do not count as mistakes or drift.</p>
+      <p class="note">A recorded correction plays in Learn when a student keeps getting that finger wrong. It is included when you export the lesson.</p>
     </aside>
   </main>
 

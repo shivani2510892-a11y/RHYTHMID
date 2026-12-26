@@ -16,11 +16,44 @@ Built for InnovArt 2027. It is an early prototype: see [Limits](#limits).
 | Teach, Learn, Perform | Record a phrase, copy a "ghost" of the teacher, then perform it in time |
 | **Hands control the music** | The music is clear when your hands match and muffled when they drift |
 | **Gesture Family Tree** | Shows who learned from whom and which finger has drifted |
+| **Sacred and free fingers** | The teacher marks what must be exact and what is personal style |
+| Spot the Mistake | A no-camera game: find the one finger that is wrong |
+| Teacher's voice | The teacher's recorded correction plays when a student slips |
+| Drift time-lapse | Animates one gesture changing across generations |
 | Coach notes | Finger accuracy, timing advice and a half-speed loop of the weakest beats |
 | Beat finder | Finds the tempo of a song, a mic recording or your taps |
 | Beat maker | Beats from a described scene or your own lyrics, with an editor |
 | Progress report | A CSV file a student can send to the teacher |
 | Sharing | Export and import lesson files |
+
+## The journey
+
+```mermaid
+flowchart LR
+    subgraph Teach
+        A[Record a phrase] --> B[Mark sacred and free fingers]
+        B --> C[Record spoken corrections]
+    end
+    subgraph Learn
+        D[Spot the Mistake] --> E[Copy the ghost]
+    end
+    subgraph Perform
+        F[Play it in time] --> G[Coach notes]
+    end
+    subgraph PassOn[Pass on]
+        H[Family tree] --> I[Drift time-lapse]
+    end
+    Teach --> Learn --> Perform --> PassOn
+```
+
+## Sacred and free fingers
+
+```mermaid
+flowchart TD
+    F{Is the finger<br/>marked sacred?}
+    F -- Yes --> S[Scored, coached and<br/>counted as drift]
+    F -- No --> P[Personal style:<br/>not scored]
+```
 
 ## The learning loop
 
@@ -95,8 +128,10 @@ Open http://localhost:8000.
 1. Continue as guest.
 2. **Music lab:** describe a scene, press **Create**, then **Save beat**.
 3. **Practice:** name a phrase, choose that beat, length 4, press **Record**.
-4. **Learn** it, then **Perform** it. Move a finger out of place and listen.
-5. Score 75 or more, press **Pass it on**, and open the **Family tree**.
+4. Open **Teacher notes**: set one finger free and record a correction.
+5. Try **Spot the mistake**.
+6. **Learn** it, then **Perform** it. Move a finger out of place and listen.
+7. Score 75 or more, press **Pass it on**, then play the **drift time-lapse**.
 
 ## Project layout
 
@@ -104,6 +139,7 @@ Open http://localhost:8000.
 flowchart TD
     app[app.js<br/>screens] --> session[session.js<br/>timing and scoring]
     app --> lineage[lineage.js<br/>family tree]
+    app --> quiz[quiz.js<br/>Spot the Mistake]
     app --> camera[camera.js<br/>hand tracking]
     app --> player[player.js<br/>music and muffling]
     app --> music[music-ui.js<br/>Music lab]
@@ -126,8 +162,8 @@ To ship a ready-made lesson with the site, export one and save it as
 ## Privacy
 
 Video is processed in the browser and is not uploaded. Lessons hold hand
-positions, the teacher's name and one small photo, and all of these are included
-in exported files.
+positions, the teacher's name, one small photo and any recorded corrections, and
+all of these are included in exported files.
 
 ## Limits
 

@@ -19,28 +19,29 @@ export function beatHands(lesson) {
 }
 
 /** Shape and direction of one hand against another. Position in the frame is ignored. */
-function likeness(a, b) {
+function likeness(a, b, free) {
   const cosine = a.point[0] * b.point[0] + a.point[1] * b.point[1];
   const angle = Math.acos(Math.max(-1, Math.min(1, cosine)));
   const direction = Math.min(1, Math.max(0, (1.2 - angle) / 0.85));
-  return compare(a.pose, b.pose).score * (0.6 + 0.4 * direction);
+  return compare(a.pose, b.pose, free).score * (0.6 + 0.4 * direction);
 }
 
 /**
  * How far `now` has moved from `origin` (both from beatHands).
  * reach > 0 means a finger is straighter than it was, < 0 means more bent.
  */
-export function measureDrift(now, origin) {
+export function measureDrift(now, origin, free) {
+  const like = (a, b) => likeness(a, b, free);
   const scores = [];
   const reach = FINGERS.map(() => []);
   let most = { beat: 0, score: Infinity };
   origin.forEach((first, beat) => {
     const later = now[beat] ?? [];
     const swapped = later.length === 2 && first.length === 2
-      && likeness(later[1], first[0]) + likeness(later[0], first[1])
-        > likeness(later[0], first[0]) + likeness(later[1], first[1]);
+      && like(later[1], first[0]) + like(later[0], first[1])
+        > like(later[0], first[0]) + like(later[1], first[1]);
     const ordered = swapped ? [later[1], later[0]] : later;
-    const beatScore = average(first.map((hand, i) => (ordered[i] ? likeness(ordered[i], hand) : 0)));
+    const beatScore = average(first.map((hand, i) => (ordered[i] ? like(ordered[i], hand) : 0)));
     scores.push(beatScore);
     if (beatScore < most.score) most = { beat, score: beatScore };
     first.forEach((hand, i) => {
@@ -56,8 +57,8 @@ export function measureDrift(now, origin) {
 }
 
 /** Plain words for a drift measurement. */
-export function describeDrift({ similarity, reach }) {
-  const size = reach.map(Math.abs);
+export function describeDrift({ similarity, reach }, free = []) {
+  const size = reach.map((r, f) => (free[f] ? 0 : Math.abs(r)));
   const f = size.indexOf(Math.max(...size));
   if (size[f] > 0.1) {
     return `The ${FINGERS[f].toLowerCase()} finger has become ${reach[f] < 0 ? 'more bent' : 'straighter'}.`;
@@ -65,17 +66,23 @@ export function describeDrift({ similarity, reach }) {
   return similarity >= 90 ? 'Still very close to the original.' : 'The shapes have shifted a little overall.';
 }
 
+/** The first hand's shape on each beat, kept so changes can be replayed. */
+export const posesOf = (beats) => beats.map((hands) => hands[0].pose);
+
 /** Turn a student's new recording into the next generation of `parent`. */
 export function passOn(parent, child, teacher) {
   const origin = parent.origin ?? beatHands(parent);
   const lineage = parent.lineage
-    ?? [{ id: parent.id, parentId: null, teacher: parent.teacher || 'First teacher', similarity: 100, reach: [0, 0, 0, 0, 0] }];
-  const { similarity, reach } = measureDrift(beatHands(child), origin);
+    ?? [{ id: parent.id, parentId: null, teacher: parent.teacher || 'First teacher', similarity: 100, reach: [0, 0, 0, 0, 0], poses: posesOf(origin) }];
+  const now = beatHands(child);
+  const { similarity, reach } = measureDrift(now, origin, parent.free);
   return {
     ...child,
     teacher,
     origin,
-    lineage: [...lineage, { id: child.id, parentId: parent.id, teacher, similarity, reach }],
+    ...(parent.free && { free: parent.free }),
+    ...(parent.voice && { voice: parent.voice }),
+    lineage: [...lineage, { id: child.id, parentId: parent.id, teacher, similarity, reach, poses: posesOf(now) }],
   };
 }
 
@@ -103,6 +110,8 @@ const isHand = (h) => Array.isArray(h?.pose) && h.pose.length === 21
 
 const isNode = (n) => typeof n?.id === 'string' && typeof n.teacher === 'string'
   && (n.parentId === null || typeof n.parentId === 'string')
+  && (n.poses === undefined || (Array.isArray(n.poses) && n.poses.length <= 32
+    && n.poses.every((pose) => isHand({ pose, point: [0, 0], place: [0, 0] }))))
   && Number.isFinite(n.similarity) && Array.isArray(n.reach) && n.reach.length === 5 && n.reach.every(Number.isFinite);
 
 export function isValidLineage(l) {

@@ -35,6 +35,12 @@ export function drawShapes(ctx, original, latest) {
   hand(ctx, place(latest.pose), () => 'rgba(219, 39, 119, 0.85)', 4);
 }
 
+/** One hand shape, seen from the front. */
+export function drawPose(ctx, pose, colour = '#7c3aed') {
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  hand(ctx, pose.map(([x, y]) => [0.5 + x * 0.24, 0.9 - y * 0.34]), () => colour, 8);
+}
+
 export function drawScene(ctx, { hands = [], ghost = [], comparison }) {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   for (const g of ghost) hand(ctx, g.image, () => 'rgba(255, 255, 255, 0.45)', 12);

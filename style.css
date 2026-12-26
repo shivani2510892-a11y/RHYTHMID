@@ -96,3 +96,8 @@ textarea { font: inherit; color: var(--ink); width: 100%; border: 1px solid var(
 .track { display: block; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .track b { display: block; height: 100%; background: linear-gradient(90deg, var(--pink), var(--purple)); }
 #shapes { width: 100%; max-width: 300px; }
+
+.pair { display: flex; flex-wrap: wrap; gap: 16px; }
+.pair figure { flex: 1; min-width: 200px; margin: 0; text-align: center; }
+.pair canvas { width: 100%; max-width: 260px; }
+#rules li { flex-wrap: wrap; }

@@ -28,8 +28,8 @@ export function toFrameHands(detected) {
 }
 
 /** Compare one learner hand with one teacher hand: shape, direction and place. */
-function compareHand(current, target) {
-  const shape = compare(current.pose, target.pose);
+function compareHand(current, target, free) {
+  const shape = compare(current.pose, target.pose, free);
   const cosine = current.point[0] * target.point[0] + current.point[1] * target.point[1];
   const angle = Math.acos(Math.max(-1, Math.min(1, cosine)));
   const direction = clamp01((1.2 - angle) / 0.85);   // full marks within 20 degrees
@@ -48,14 +48,14 @@ const NO_HAND = {
 };
 
 /** Compare all visible hands with the teacher's hands, in whichever pairing fits best. */
-export function compareHands(current, target) {
+export function compareHands(current, target, free) {
   const pairings = target.length === 1
     ? current.map((hand) => [hand])
     : [[current[0], current[1]], [current[1], current[0]]];
   if (!pairings.length) pairings.push([]);
   let best;
   for (const pairing of pairings) {
-    const hands = target.map((t, i) => (pairing[i] ? compareHand(pairing[i], t) : NO_HAND));
+    const hands = target.map((t, i) => (pairing[i] ? compareHand(pairing[i], t, free) : NO_HAND));
     const score = Math.round(hands.reduce((s, h) => s + h.score, 0) / hands.length);
     if (!best || score > best.score) best = { score, hands };
   }
@@ -117,7 +117,7 @@ export function createPerformance(lesson, { speed = 1, from = 0, to = lesson.bea
         const target = frameAt(lesson.frames, next * beatSeconds(lesson));
         const tried = samples
           .filter((s) => Math.abs(s.time - at) <= reach)
-          .map((s) => ({ ...compareHands(s.hands, target.hands), offset: s.time - at }));
+          .map((s) => ({ ...compareHands(s.hands, target.hands, lesson.free), offset: s.time - at }));
         const top = Math.max(0, ...tried.map((t) => t.score));
         // Among the near-best moments, take the one closest to the beat.
         const best = tried
@@ -139,7 +139,7 @@ export function createPerformance(lesson, { speed = 1, from = 0, to = lesson.bea
 const average = (list) => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0);
 
 /** Totals and plain-language advice for a finished run. Rule-based. */
-export function summarise(results) {
+export function summarise(results, free = []) {
   const score = Math.round(average(results.map((r) => r.score)));
   const hands = results.flatMap((r) => r.hands);
   const fingers = FINGERS.map((name, f) => ({
@@ -159,7 +159,8 @@ export function summarise(results) {
   }
 
   const tips = [];
-  const worst = [...fingers].sort((a, b) => a.match - b.match)[0];
+  const worst = [...fingers].filter((_, f) => !free[f]).sort((a, b) => a.match - b.match)[0]
+    ?? { match: 1 };
   if (worst.match < 0.75) tips.push(`Your ${worst.name.toLowerCase()} finger drifts most. Watch it on the ghost hand.`);
   if (average(hands.map((h) => h.direction)) < 0.75) tips.push('Check which way your hand points.');
   if (average(hands.map((h) => h.place)) < 0.75) tips.push('Move your hand to where the ghost hand is.');
@@ -189,6 +190,9 @@ const isValidTrack = (t) => (t?.type === 'beat' && isValidBeat(t.beat))
   || (t?.type === 'song' && typeof t.songId === 'string' && typeof t.name === 'string'
     && Number.isFinite(t.offset) && t.offset >= 0 && Number.isFinite(t.bpm));
 
+const isValidVoice = (v) => v === undefined || (Array.isArray(v) && v.length === 5
+  && v.every((clip) => clip === '' || (typeof clip === 'string' && clip.startsWith('data:audio/') && clip.length < 400000)));
+
 /** Check that an imported or stored lesson is safe to use. */
 export function isValidLesson(l) {
   return Boolean(l)
@@ -200,6 +204,8 @@ export function isValidLesson(l) {
     && (l.thumb === '' || (typeof l.thumb === 'string' && l.thumb.startsWith('data:image/')))
     && (l.track === undefined || isValidTrack(l.track))
     && isValidLineage(l)
+    && (l.free === undefined || (Array.isArray(l.free) && l.free.length === 5 && l.free.every((v) => typeof v === 'boolean')))
+    && isValidVoice(l.voice)
     && Array.isArray(l.frames) && l.frames.length <= 1000
     && l.frames.every((f) => Number.isFinite(f?.t) && Array.isArray(f.hands) && f.hands.length <= 2
       && f.hands.every((h) => isPoints(h?.pose, 3) && isPoints(h.image, 2)

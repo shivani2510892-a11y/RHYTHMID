@@ -1,1 +1,1 @@
-{"name":"rhythmid","private":true,"type":"module","scripts":{"start":"node serve.js","test":"node --test test/score.test.mjs test/music.test.mjs test/lineage.test.mjs"}}
+{"name":"rhythmid","private":true,"type":"module","scripts":{"start":"node serve.js","test":"node --test test/score.test.mjs test/music.test.mjs test/lineage.test.mjs test/features.test.mjs test/features.test.mjs"}}

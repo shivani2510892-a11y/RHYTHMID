@@ -32,6 +32,9 @@ passed on). Neither has been checked for prior art.
 
 Do not lead a pitch with 4 or 5. They support the lesson.
 
+Also built: sacred and free fingers, Spot the Mistake, the teacher's recorded
+corrections and a drift time-lapse. They have not been tried with real students.
+
 ## Not yet true
 
 - No server: accounts, lessons and songs stay in one browser.

@@ -54,17 +54,20 @@ function hintFor(current, target, points) {
   return 'shift sideways';
 }
 
-export function compare(current, target) {
+/** `free[f]` marks a finger left to personal style: it is shown but not scored. */
+export function compare(current, target, free = []) {
   const fingers = FINGER_POINTS.map((points, f) => {
     const error = points.reduce((s, i) => s + length(sub(current[i], target[i])), 0) / points.length;
     const match = clamp01((MISS - error) / (MISS - PERFECT));
+    if (free[f]) return { name: FINGERS[f], match: 1, hint: '' };
     return {
       name: FINGERS[f],
       match,
       hint: match >= 0.8 ? '' : hintFor(current, target, points),
     };
   });
-  const matches = fingers.map((f) => f.match);
+  const scored = fingers.filter((_, f) => !free[f]);
+  const matches = (scored.length ? scored : fingers).map((f) => f.match);
   const mean = matches.reduce((a, b) => a + b, 0) / matches.length;
   // The worst finger carries extra weight: four right fingers is still a wrong gesture.
   const score = Math.round(100 * (0.6 * mean + 0.4 * Math.min(...matches)));
